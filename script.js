@@ -220,7 +220,7 @@ function renderPixQrHtml(value, resp) {
 
   return `<div style="text-align:center;">
     <p style="font-size:24px; font-weight:700; color:var(--success);">${money(value)}</p>
-    <img src="${imageSrc}" alt="QR Code PIX" style="margin:20px 0; border:10px solid #fff; border-radius:10px;" />
+    <img src="${imageSrc}" alt="QR Code PIX" style="display:block; width:100%; max-width:220px; height:auto; margin:20px auto; border:10px solid #fff; border-radius:10px;" />
     <p style="font-size:11px; word-break:break-all;">${copyPasteText || 'Código PIX gerado'}</p>
   </div>`;
 }
@@ -309,11 +309,28 @@ window.toggleAuthMode = function(e, mode) {
     document.getElementById('loginForm').classList.add('hidden');
     document.getElementById('registerForm').classList.remove('hidden');
     goBackToStep1();
+    if (window.location.pathname !== '/cadastro') {
+      history.pushState({ authMode: 'register' }, '', '/cadastro');
+    }
   } else {
     document.getElementById('registerForm').classList.add('hidden');
     document.getElementById('loginForm').classList.remove('hidden');
+    if (window.location.pathname !== '/') {
+      history.pushState({ authMode: 'login' }, '', '/');
+    }
   }
 };
+
+// Mantém a tela certa (login/cadastro) sincronizada com os botões voltar/avançar do navegador.
+window.addEventListener('popstate', () => {
+  if (currentUser) return;
+  const authScreen = document.getElementById('authScreen');
+  if (!authScreen || authScreen.classList.contains('hidden')) return;
+  const isCadastro = window.location.pathname.replace(/\/$/, '') === '/cadastro';
+  document.getElementById('loginForm').classList.toggle('hidden', isCadastro);
+  document.getElementById('registerForm').classList.toggle('hidden', !isCadastro);
+  if (isCadastro) goBackToStep1();
+});
 
 // Submissão Cadastro Real
 window.processRegistration = async function(e) {
@@ -1828,6 +1845,9 @@ if(currentUser) {
   document.getElementById('authScreen').classList.add('hidden'); 
   document.getElementById('app').classList.remove('hidden'); 
   render(); 
+} else if (window.location.pathname.replace(/\/$/, '') === '/cadastro') {
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('registerForm').classList.remove('hidden');
 }
 
 // ======================== VOLTZ: CONTAS BOLSÃO ========================
