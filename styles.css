@@ -755,3 +755,25 @@ select:disabled {
   .balance-card-v2-amount { font-size: 27px; }
   .service-icon-label { font-size: 11px; }
 }
+
+/* ==================== CORREÇÃO DE ADAPTAÇÃO MOBILE/TABLET ====================
+   Duas telas administrativas (Contas PJ/PF e Contas Bolsão) definem o
+   grid-template-columns direto no atributo "style" do HTML (inline). Estilo
+   inline tem prioridade sobre regras normais de CSS, então essas duas telas
+   não respeitavam as media queries de responsividade já existentes acima e
+   ficavam cortadas em celulares/tablets (o container .main usa
+   overflow:hidden). As regras abaixo só entram em telas estreitas, usam
+   !important apenas para vencer o estilo inline, e não alteram cor,
+   espaçamento, fonte ou aparência em telas largas (nada muda no desktop). */
+@media (max-width: 980px) {
+  .grid.two { grid-template-columns: 1fr !important; }
+  .grid.two > * { min-width: 0 !important; }
+}
+@media (max-width: 900px) {
+  div[style*="grid-template-columns:minmax(260px, 360px) 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+  div[style*="grid-template-columns:minmax(260px, 360px) 1fr"] > * {
+    min-width: 0 !important;
+  }
+}
